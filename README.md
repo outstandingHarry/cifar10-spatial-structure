@@ -6,18 +6,22 @@ How much accuracy do classifiers lose when one fixed permutation changes the nei
 
 Siyuan Wang and Chenxuan Xu · Deep Learning Project 3
 
-The 24 MLP and CNN runs are in results_A.zip. The ViT experiment is in progress. The analysis script extracts archived measurements into the corresponding results folder on first use.
+We retrained each model on the same fixed permutation across the training, validation and test sets. The two archives contain 48 completed runs. The first analysis run extracts them into the corresponding results folders.
 
-| Layout | MLP accuracy (%) | CNN accuracy (%) |
-|---|---:|---:|
-| Original | 53.36 ± 0.54 | 84.50 ± 0.40 |
-| 8 × 8 blocks | 53.46 ± 0.32 | 74.85 ± 0.18 |
-| 4 × 4 blocks | 53.60 ± 0.31 | 64.76 ± 1.32 |
-| Individual pixels | 53.72 ± 0.26 | 50.32 ± 1.15 |
+| Layout | MLP (%) | CNN (%) | ViT-P4 (%) |
+|---|---:|---:|---:|
+| Original | 53.36 ± 0.54 | 84.50 ± 0.40 | 66.95 ± 0.34 |
+| 8 × 8 blocks | 53.46 ± 0.32 | 74.85 ± 0.18 | 66.22 ± 0.21 |
+| 4 × 4 blocks | 53.60 ± 0.31 | 64.76 ± 1.32 | 66.71 ± 0.07 |
+| Individual pixels | 53.72 ± 0.26 | 50.32 ± 1.15 | 50.14 ± 0.40 |
+
+![Accuracy loss by model and spatial layout](layout_loss.png)
+
+With 4 × 4 blocks, mean accuracy decreased by 0.20 points for P2, 0.24 for P4 and 6.29 for P8. P2 and P4 both preserve complete tokens. The results give little support for a special advantage from matching the block width exactly.
 
 Values are means and sample standard deviations over training seeds 42, 123 and 456. Each block size uses a single fixed permutation across all seeds. The variation does not measure uncertainty across permutations.
 
-Run the analysis below to generate the figures locally.
+The archived results are in results_A.zip (MLP and CNN) and results_B.zip (ViT). The combined CSV files are also available in analysis.zip.
 
 ## Recompute the analysis without training
 
@@ -25,7 +29,7 @@ From the repository root, use Python 3.11 or newer and run
 
 ```bash
 python -m pip install -r requirements.txt
-python analyze.py
+python analyze.py --include-vit
 ```
 
 No GPU or dataset download is needed for this step. The script checks the split hash, permutation bijections, run coverage, validation checkpoints, test predictions and paired drops. It writes accuracy statistics, per-class results, paired prediction transitions and figures to analysis/. Run Python with assertions enabled.
@@ -47,10 +51,10 @@ Train for 15 epochs with cross-entropy, AdamW, initial learning rate 0.001, cosi
 
 ## Evidence and limitations
 
-- results/A/summary.csv records one row per model, layout and seed. Each run has metrics.json, history.csv, predictions.csv and examples.png. Test indices are zero-based.
-- results/A/indices.npz holds train, val, test and k32, k8, k4, k1 arrays. The saved curves.png illustrates the first seed only. Use analysis/ for aggregated results.
+- Each role’s summary.csv records one row per model, layout and seed. Each run has metrics.json, history.csv, predictions.csv and examples.png. Test indices are zero-based.
+- Each role’s indices.npz holds train, val, test and k32, k8, k4, k1 arrays. The saved curves.png illustrates the first seed only. Use analysis/ for aggregated results.
 - A positive drop is original accuracy minus shuffled accuracy in percentage points. Conditions share test examples. The three seeds are not three independent test sets. Models have different parameter counts and training costs.
-- ChatGPT assisted with experiment planning, notebook and analysis code, documentation and report drafting. The saved A measurements come from training runs supplied by Siyuan Wang.
+- ChatGPT assisted with experiment planning, notebook and analysis code, documentation and report drafting. Siyuan Wang supplied the A runs. Chenxuan Xu used ChatGPT to run the ViT notebook in Colab and prepare the combined analysis. The 24 B runs took 3,881.60 seconds of training and validation on a Tesla T4. See results/B/protocol.json for details.
 
 ## References
 
